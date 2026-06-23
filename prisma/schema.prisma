@@ -1,0 +1,72 @@
+// Startup Scout AI — Database Schema
+// Learn more: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Startup {
+  id          String   @id @default(cuid())
+  name        String
+  website     String?
+  description String?
+  founder     String?
+  linkedin    String?
+  twitter     String?
+  github      String?
+  logo        String?
+  teamSize    Int?
+  foundedYear Int?
+  location    String?
+  techStack   String[] @default([])
+  score       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  sources       Source[]
+  hiringSignals HiringSignal[]
+
+  @@index([score(sort: Desc)])
+  @@index([name])
+}
+
+model Source {
+  id         String   @id @default(cuid())
+  startupId  String
+  platform   String   // "github" | "producthunt" | "hackernews" | "devto" | "remoteok" | "manual"
+  url        String
+  signalType String   // "hiring_post" | "repo_activity" | "product_launch" | "job_listing" | "article"
+  confidence Float    @default(0) // 0.0 - 1.0
+  rawData    String?  // JSON blob for original API response
+  createdAt  DateTime @default(now())
+
+  startup Startup @relation(fields: [startupId], references: [id], onDelete: Cascade)
+
+  @@index([startupId])
+  @@index([platform])
+}
+
+model HiringSignal {
+  id        String   @id @default(cuid())
+  startupId String
+  platform  String
+  role      String?  // "Frontend Developer", "React Engineer", etc.
+  message   String
+  url       String?
+  location  String?  // "Remote", "India", "Bangalore"
+  remote    Boolean  @default(false)
+  date      DateTime @default(now())
+  score     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  startup Startup @relation(fields: [startupId], references: [id], onDelete: Cascade)
+
+  @@index([startupId])
+  @@index([platform])
+  @@index([role])
+}
