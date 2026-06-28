@@ -100,6 +100,8 @@ export default function Dashboard() {
 
         if (searchParams.search) params.set("search", searchParams.search);
         if (searchParams.platform) params.set("platform", searchParams.platform);
+        if (searchParams.location) params.set("location", searchParams.location);
+        if (searchParams.remote) params.set("remote", "true");
 
         const res = await fetch(`/api/startups?${params}`);
         const data: ApiResponse = await res.json();

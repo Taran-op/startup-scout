@@ -13,6 +13,7 @@ export async function GET(request: NextRequest) {
     const searchParams = request.nextUrl.searchParams;
     const search = searchParams.get("search") || "";
     const platform = searchParams.get("platform") || "";
+    const location = searchParams.get("location") || "";
     const minScore = parseInt(searchParams.get("minScore") || "0");
     const sortBy = searchParams.get("sortBy") || "score";
     const order = searchParams.get("order") || "desc";
@@ -21,13 +22,26 @@ export async function GET(request: NextRequest) {
     const skip = (page - 1) * limit;
 
     // Build where clause
-    const where: Record<string, unknown> = {};
+    const where: any = {};
 
     if (search) {
       where.OR = [
         { name: { contains: search, mode: "insensitive" } },
         { description: { contains: search, mode: "insensitive" } },
         { founder: { contains: search, mode: "insensitive" } },
+        { hiringSignals: { some: { role: { contains: search, mode: "insensitive" } } } },
+        { hiringSignals: { some: { message: { contains: search, mode: "insensitive" } } } },
+      ];
+    }
+
+    if (location) {
+      where.AND = [
+        {
+          OR: [
+            { location: { contains: location, mode: "insensitive" } },
+            { hiringSignals: { some: { location: { contains: location, mode: "insensitive" } } } }
+          ]
+        }
       ];
     }
 

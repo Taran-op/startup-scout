@@ -63,6 +63,8 @@ function deduplicateResults(
   return [...map.values()];
 }
 
+import { translateToEnglish } from "./translate";
+
 /**
  * Run all collectors and return combined, deduplicated results
  */
@@ -106,6 +108,21 @@ export async function runAllCollectors(
   }
 
   const deduplicated = deduplicateResults(allResults);
+
+  // Auto-translate non-English text to English
+  console.log(`🌍 Translating ${deduplicated.length} startups to English (if needed)...`);
+  for (const item of deduplicated) {
+    if (item.startup.description) {
+      item.startup.description = await translateToEnglish(item.startup.description);
+    }
+    
+    // Batch translation of hiring signals
+    await Promise.all(
+      item.hiringSignals.map(async (signal) => {
+        signal.message = await translateToEnglish(signal.message) || signal.message;
+      })
+    );
+  }
 
   return {
     results: deduplicated,
